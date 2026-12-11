@@ -1,0 +1,42 @@
+# Secrets (commit only SOPS-encrypted versions)
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+age.key
+keys.txt
+*.agekey
+kubeconfig
+*.kubeconfig
+secrets.yaml
+!*.sops.yaml
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+.terraform.lock.hcl.bak
+
+# Ansible
+*.retry
+.vault_pass*
+
+# Local output from scripts (may contain serials and MACs)
+hwcheck-*.txt
+
+# OS and editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
