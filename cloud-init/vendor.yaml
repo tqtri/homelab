@@ -1,0 +1,7 @@
+#cloud-config
+# Vendor snippet for template 9000. Lives on the Proxmox host at
+# /var/lib/vz/snippets/vendor.yaml and runs on every clone's first boot.
+packages:
+  - qemu-guest-agent
+runcmd:
+  - systemctl enable --now qemu-guest-agent

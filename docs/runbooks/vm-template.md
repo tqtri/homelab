@@ -27,6 +27,20 @@ qm set 9000 --ciuser tri --sshkeys /root/tri.pub --ipconfig0 ip=dhcp
 qm template 9000
 ```
 
+### Fixes added 12 Dec 2026 (Part 2)
+
+The first clone from this template (VM 110) showed two gaps: the cloud image has no QEMU guest agent, so Proxmox could not shut the VM down cleanly, and the VM copied the host's DNS server (`100.100.100.100`, Tailscale's MagicDNS), which the VM cannot reach. Both are now baked into the template:
+
+```bash
+pvesm set local --content iso,vztmpl,backup,snippets
+mkdir -p /var/lib/vz/snippets
+cp cloud-init/vendor.yaml /var/lib/vz/snippets/vendor.yaml   # file from this repo
+qm set 9000 --cicustom "vendor=local:snippets/vendor.yaml" --agent enabled=1 \
+  --nameserver 192.168.1.1 --searchdomain lan
+```
+
+A *vendor snippet* is an extra cloud-init file that runs on each clone's first boot. Ours installs and starts the guest agent. See [`cloud-init/vendor.yaml`](../../cloud-init/vendor.yaml).
+
 | Command | What it does |
 | --- | --- |
 | `qm create 9000` | Empty VM: 2 cores, 2 GB RAM, VirtIO network on `vmbr0`. ID 9000 keeps templates apart from normal VMs. |
@@ -46,7 +60,7 @@ qm template 9000
    ```
    Static IPs go **below .100**: the router hands out `.100` to `.200` by DHCP.
 3. Start it, wait about a minute, then `ssh tri@192.168.1.<N>`. Login is by key only; the VM has no password.
-4. Install the guest agent (not in the cloud image): `sudo apt install -y qemu-guest-agent && sudo reboot`.
+4. The guest agent is installed by the vendor snippet. Check that the VM's Summary page shows its IP. If the first boot hangs (no ping, `qm reboot` times out), run `qm stop <id>` then `qm start <id>`.
 
 ## IP plan so far
 
@@ -55,3 +69,5 @@ qm template 9000
 | 192.168.1.1 | Router |
 | 192.168.1.102 | Proxmox host (reserved in router) |
 | 192.168.1.20 | clone-test (VM 101) |
+| 192.168.1.30 | docker (VM 110) |
+| 192.168.1.40 | minecraft (VM 120, planned) |
