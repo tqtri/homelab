@@ -3,7 +3,7 @@
 # Run from this folder: docker compose up -d
 services:
   mc:
-    image: itzg/minecraft-server:java21   # Minecraft 1.21.1 needs Java 21
+    image: itzg/minecraft-server:java21   # Minecraft 1.21.1 + Cobblemon need Java 21
     container_name: mc
     restart: unless-stopped
     tty: true                             # lets me attach to the console: docker attach mc (detach: Ctrl+P, Ctrl+Q)
@@ -15,6 +15,10 @@ services:
       TYPE: MODRINTH                      # install a modpack from Modrinth, including Fabric itself
       MODRINTH_MODPACK: cobbleverse
       MODRINTH_VERSION: "1.8.1"           # pinned: must match the pack version in ATLauncher exactly
+      # Pack mods NOT to install on the server, one per line.
+      # c2me-opts-natives-math needs Java 25, but Cobblemon needs 21; it was removed on the old AMP server too.
+      MODRINTH_EXCLUDE_FILES: |
+        c2me-opts-natives-math
       MEMORY: 6G                          # Java heap; the VM has 10 GB
       USE_AIKAR_FLAGS: "true"             # well-known Java tuning flags for Minecraft servers
       TZ: Asia/Ho_Chi_Minh
