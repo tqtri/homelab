@@ -24,7 +24,7 @@ qm start 110
 | `+60G` | About 90 GB total for images and app data. Media will live on separate storage. |
 | `--onboot 1` | Starts again after a power cut. |
 
-Check from the PC: `ssh -J root@pve tri@192.168.1.30`, then `df -h /`.
+Check from the PC: `ssh tri@192.168.1.30` at home (away from home over Tailscale: `ssh -J root@pve tri@192.168.1.30`), then `df -h /`.
 
 ## Install Docker Engine (inside the VM)
 
