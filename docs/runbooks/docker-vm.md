@@ -44,10 +44,11 @@ Signed-By: /etc/apt/keyrings/docker.asc
 EOT
 sudo apt update
 sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
-sudo usermod -aG docker tri   # log out and back in afterwards
+sudo usermod -aG docker tri
+exit                          # log out: group changes only apply to new logins
 ```
 
-Test: `docker run --rm hello-world` and `docker compose version`.
+SSH back in, then test: `docker run --rm hello-world` and `docker compose version`. If you get `permission denied ... docker.sock`, you're still in the old login session: `exit` and SSH in again.
 
 The `docker` group is effectively root (anyone in it can mount the whole disk into a container). Only my own account is in it.
 
