@@ -1,0 +1,18 @@
+# Jellyfin media server on the docker VM (110), using the iGPU for Quick Sync.
+# Run from this folder: docker compose up -d
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:12.4        # pinned minor version; 12.4 still gets patch fixes
+    container_name: jellyfin
+    restart: unless-stopped              # comes back after reboots, unless I stopped it
+    user: "1000:1000"                    # runs as tri, not root
+    group_add:
+      - "990"                            # render group on VM 110 (getent group render); lets Jellyfin use the GPU
+    ports:
+      - "8096:8096"                      # VM port : container port (web UI)
+    volumes:
+      - /srv/jellyfin/config:/config     # settings and library database: back this up
+      - /srv/jellyfin/cache:/cache       # thumbnails and transcode temp files: safe to lose
+      - /srv/media:/media:ro             # the videos, read-only to Jellyfin
+    devices:
+      - /dev/dri/renderD128:/dev/dri/renderD128   # the iGPU render node, nothing else
