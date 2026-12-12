@@ -21,7 +21,7 @@ Nothing here is final yet. Each choice gets a decision record once I've made it.
 
 | Layer | Candidate | Status |
 | --- | --- | --- |
-| Hypervisor | Proxmox VE | Candidate |
+| Hypervisor | Proxmox VE 9.3 | Chosen, see [ADR 0001](docs/decisions/0001-hypervisor.md) |
 | Remote access | Tailscale (home connection is behind CGNAT) | Candidate |
 | Apps | Docker Compose | Candidate |
 | Reverse proxy / TLS | Caddy with DNS-01 certificates | Candidate |
