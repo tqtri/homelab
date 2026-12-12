@@ -22,6 +22,11 @@ services:
       MEMORY: 6G                          # Java heap; the VM has 10 GB
       USE_AIKAR_FLAGS: "true"             # well-known Java tuning flags for Minecraft servers
       TZ: Asia/Ho_Chi_Minh
+      # Sleep when nobody is online: the Java process is paused (no CPU use) and
+      # wakes up when a player connects. RAM stays allocated.
+      ENABLE_AUTOPAUSE: "true"
+      AUTOPAUSE_TIMEOUT_EST: "1800"       # pause 30 min after the last player leaves
+      MAX_TICK_TIME: "-1"                 # turn off the watchdog, or it kills the server after a long pause
     volumes:
       - /srv/minecraft/data:/data         # world, configs, server.properties, whitelist: back this up
       - /srv/minecraft/extra-mods:/mods:ro   # my extra mods (.jar) on top of the pack, copied into /data/mods
