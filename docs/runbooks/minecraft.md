@@ -79,3 +79,21 @@ To swap the extra mods: `docker compose down`, `sudo rm -r /srv/minecraft/extra-
    ```
 5. On the VM: `docker compose down`, move the old `world` and `config` aside, then
    `tar -xzf /srv/minecraft/server.tgz -C /srv/minecraft/data`, `docker compose up -d`.
+
+## Friends' access over Tailscale (replaces Radmin VPN, 13 Dec 2026)
+
+Home internet is behind CGNAT, so nothing can be port-forwarded. Instead VM 120 runs Tailscale as its own machine, and that one machine is **shared** with friends. They see only this VM, not Proxmox, Jellyfin or my other devices.
+
+```bash
+curl -fsSL https://tailscale.com/install.sh | sh
+sudo tailscale up --hostname=minecraft
+tailscale ip -4          # the 100.x address friends connect to (not kept in this repo)
+```
+
+Admin console > Machines > `minecraft`:
+- **Disable key expiry**, or the server drops off Tailscale after about 6 months.
+- **Share…** creates one invite link per friend. The same dialog shows who accepted and revokes access.
+
+Friends: install Tailscale, sign in with their own free account, open the invite link, then add the server `<100.x address>` in Minecraft.
+
+`tailscale status` on the VM lists the devices it can see; `direct` is better than `relay` for ping.
