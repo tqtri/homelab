@@ -1,0 +1,12 @@
+# Page-wide settings. Docs: https://gethomepage.dev/configs/settings/
+title: Homelab
+theme: dark
+color: slate
+headerStyle: clean
+layout:
+  Infrastructure:
+    style: row
+    columns: 3
+  Apps:
+    style: row
+    columns: 3

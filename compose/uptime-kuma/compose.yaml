@@ -1,0 +1,12 @@
+# Uptime Kuma: checks that my services are up and alerts me when one goes down.
+# Runs on the docker VM (110). Web UI: http://192.168.1.30:3001
+# Run from this folder: docker compose up -d
+services:
+  uptime-kuma:
+    image: louislam/uptime-kuma:2            # 2.x stable line (3.0 is still in beta)
+    container_name: uptime-kuma
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    volumes:
+      - /srv/uptime-kuma:/app/data           # monitors, history, login: back this up

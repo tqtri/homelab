@@ -1,0 +1,17 @@
+# Homepage: one start page with links to everything in the lab.
+# Runs on the docker VM (110). Web UI: http://192.168.1.30:3000
+# The dashboard itself is configured by the YAML files in ./config, kept in git.
+# Run from this folder: docker compose up -d
+services:
+  homepage:
+    image: ghcr.io/gethomepage/homepage:v2.10   # pinned minor version
+    container_name: homepage
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      HOMEPAGE_ALLOWED_HOSTS: 192.168.1.30:3000  # addresses the page may be opened at (blocks DNS-rebinding tricks)
+      PUID: "1000"                           # run as tri, so files it writes in ./config belong to tri
+      PGID: "1000"
+    volumes:
+      - ./config:/app/config                 # dashboard config from this repo
