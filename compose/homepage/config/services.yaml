@@ -21,4 +21,4 @@
         icon: minecraft.svg
         description: Cobbleverse 1.8.1 on 192.168.1.40:25565
         # No live status here on purpose: checking the server every few seconds
-        # would keep waking it from auto-pause. Uptime Kuma checks it every 10 minutes.
+        # would keep waking it from auto-pause. Uptime Kuma checks it every 2 hours.
