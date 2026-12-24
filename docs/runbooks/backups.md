@@ -1,6 +1,6 @@
 # Runbook: VM backups and restore
 
-Set up and tested on 12 Dec 2026.
+Set up and tested on 12 Dec 2026. Retention lowered on 25 Dec 2026 after [`local` filled up and backups failed](../incidents/2026-12-25-backups-failed-disk-full.md).
 
 ## Snapshots vs backups
 
@@ -22,13 +22,45 @@ Datacenter > Backup > Add:
 | Selection | All | New VMs are included automatically |
 | Mode | Snapshot | Backs up while the VM runs |
 | Compression | ZSTD | Fast and small |
-| Retention | keep-daily 7, keep-weekly 4 | A week of nightlies plus a month of weeklies; older ones are pruned |
+| Retention | keep-daily 3, keep-weekly 2 | At most 5 backups per VM, so about two weeks of history. See [Disk space](#disk-space) |
 
 Equivalent command (what the job runs):
 
 ```bash
-vzdump --all 1 --mode snapshot --compress zstd --storage local --prune-backups 'keep-daily=7,keep-weekly=4'
+vzdump --all 1 --mode snapshot --compress zstd --storage local --prune-backups 'keep-daily=3,keep-weekly=2'
 ```
+
+## Disk space
+
+Every backup is a full copy, so the space needed is roughly the size of one night times the number of copies. On 20 Dec 2026:
+
+| VM | One backup |
+| --- | --- |
+| 101 clone-test | 1.4 GB |
+| 110 docker | 3.1 GB |
+| 120 minecraft | 6.8 GB |
+| 9000 template | 0.7 GB |
+| **One night** | **about 12 GB** |
+
+`local` is 94 GB and about 9 GB of that is not backups. 5 copies are about 60 GB, and about 72 GB while a sixth is being written before the oldest is pruned. That leaves little more than 10 GB spare, so check again when a VM grows or a new one is added:
+
+```bash
+df -h /var/lib/vz             # how full the disk is
+ls -lh /var/lib/vz/dump       # which backups exist, sizes and dates
+```
+
+## When a backup fails
+
+1. Read the job log: the error is near the end of each VM's section.
+2. In the Proxmox shell, run the two commands above. A full disk showed up as `vma_queue_write: write error - Broken pipe`.
+3. If the disk is full, delete the oldest dates first. List them, check the list, then delete with the same pattern. This cannot be undone:
+
+   ```bash
+   ls -lh /var/lib/vz/dump/vzdump-qemu-*-2026_12_13-*     # change the date
+   rm /var/lib/vz/dump/vzdump-qemu-*-2026_12_13-*
+   ```
+
+4. Datacenter > Backup > select the job > **Run now**, and check that every VM shows OK.
 
 ## Notifications
 
