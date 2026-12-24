@@ -34,7 +34,7 @@ Nothing here is final yet. Each choice gets a decision record once I've made it.
 ## Roadmap
 
 - [x] Part 0: Validate hardware, open this repo
-- [ ] Part 1: Hypervisor foundations (template VMs, Tailscale, backups, restore test)
+- [x] Part 1: Hypervisor foundations (template VMs, Tailscale, backups, restore test)
 - [ ] Part 2: First services (Jellyfin with Quick Sync, Minecraft, dashboard, Caddy)
 - [ ] Part 3: Monitoring and phone alerts
 - [ ] Part 4: Infrastructure as code (Terraform, Ansible, SOPS)
