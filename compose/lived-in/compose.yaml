@@ -1,0 +1,44 @@
+# Lived In: a private copy of my own web app, for one person to try.
+# Runs on the docker VM (110). Reached only through Tailscale: no published ports, no Caddy.
+# The app has no sign-in, so whoever can reach it can use it. Share only this Tailscale machine.
+# Needs a .env file in this folder (copy .env.example), and the app's source in ~/lived-in.
+# Run from this folder: docker compose up -d --build
+services:
+  tailscale:                                 # joins the tailnet as a machine of its own, called "lived-in"
+    image: tailscale/tailscale:v1.106        # pinned minor version
+    container_name: lived-in-tailscale
+    hostname: lived-in                       # its name on the tailnet
+    restart: unless-stopped
+    environment:
+      TS_STATE_DIR: /var/lib/tailscale       # remember who it is after a restart
+      TS_AUTH_ONCE: "true"                   # sign in only the first time, with the link in the logs
+      TS_SERVE_CONFIG: /config/serve.json    # HTTPS on 443, passed on to the app on port 3000
+    volumes:
+      - /srv/lived-in/tailscale:/var/lib/tailscale   # this machine's private key: never in git
+      - ./serve:/config:ro
+
+  app:
+    build: ../../../lived-in                 # ~/lived-in, uses the Dockerfile there
+    image: lived-in:local                    # name given to the image we build
+    container_name: lived-in
+    restart: unless-stopped
+    init: true                               # cleans up after the photo cut-out process
+    mem_limit: 2g                            # a cut-out takes about 0.7 GB; protects the other apps
+    depends_on:
+      tailscale:
+        condition: service_started
+        restart: true                        # restart the app too when Compose restarts tailscale
+    network_mode: service:tailscale
+
+    environment:
+      LIVED_IN_DATA: /data                   # where the app keeps everything
+      LIVED_IN_AWAY: "1"                     # the person isn't at this machine: hide the parts that read it
+      LIVED_IN_ADDRESSES: ${LIVED_IN_ADDRESSES:?set LIVED_IN_ADDRESSES in .env}   # other names are refused
+      TZ: ${LIVED_IN_TZ:?set LIVED_IN_TZ in .env}
+    volumes:
+      - /srv/lived-in/data:/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 1m
+      timeout: 10s
+      start_period: 30s
