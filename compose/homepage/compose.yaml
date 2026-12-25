@@ -10,7 +10,7 @@ services:
     ports:
       - "3000:3000"
     environment:
-      HOMEPAGE_ALLOWED_HOSTS: 192.168.1.30:3000  # addresses the page may be opened at (blocks DNS-rebinding tricks)
+      HOMEPAGE_ALLOWED_HOSTS: 192.168.1.30:3000,homepage.home.tritruong.com  # addresses the page may be opened at (blocks DNS-rebinding tricks)
       PUID: "1000"                           # run as tri, so files it writes in ./config belong to tri
       PGID: "1000"
     volumes:

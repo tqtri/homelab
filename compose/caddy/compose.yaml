@@ -1,0 +1,19 @@
+# Caddy: reverse proxy that gives the apps HTTPS names under home.tritruong.com.
+# Runs on the docker VM (110).
+# Needs a .env file in this folder (copy .env.example). Never commit it.
+# Run from this folder: docker compose up -d --build
+services:
+  caddy:
+    build: .                                 # uses the Dockerfile here
+    image: homelab-caddy:2.11.9              # name given to the image we build
+    container_name: caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"                              # only redirects HTTP to HTTPS
+      - "443:443"                            # HTTPS
+    environment:
+      CF_API_TOKEN: ${CF_API_TOKEN:?set CF_API_TOKEN in .env}   # stops with this message if missing
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - /srv/caddy/data:/data                # certificates and private keys: must survive, never in git
+      - /srv/caddy/config:/config            # Caddy's saved copy of its config: safe to lose

@@ -1,0 +1,39 @@
+# Caddy: one HTTPS front door for the apps.
+
+{
+	# Where certificates come from. This is Let's Encrypt's STAGING (practice) server:
+	# browsers will warn about its certificates. For real ones, use
+	# https://acme-v02.api.letsencrypt.org/directory
+	acme_ca https://acme-staging-v02.api.letsencrypt.org/directory
+}
+
+# One wildcard certificate covers every name below
+*.home.tritruong.com {
+	tls {
+		# Prove we own the domain with DNS-01. The token comes from .env
+		dns cloudflare {env.CF_API_TOKEN}
+		# Check for the TXT record through a public DNS server, not the router
+		resolvers 1.1.1.1
+	}
+
+	# For each name: match it, then pass the request to that app's port on this VM
+	@jellyfin host jellyfin.home.tritruong.com
+	handle @jellyfin {
+		reverse_proxy 192.168.1.30:8096
+	}
+
+	@homepage host homepage.home.tritruong.com
+	handle @homepage {
+		reverse_proxy 192.168.1.30:3000
+	}
+
+	@uptime host uptime.home.tritruong.com
+	handle @uptime {
+		reverse_proxy 192.168.1.30:3001
+	}
+
+	# Any other name: close the connection
+	handle {
+		abort
+	}
+}
