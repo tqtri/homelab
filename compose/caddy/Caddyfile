@@ -1,10 +1,9 @@
 # Caddy: one HTTPS front door for the apps.
-
 {
-	# Where certificates come from. This is Let's Encrypt's STAGING (practice) server:
-	# browsers will warn about its certificates. For real ones, use
-	# https://acme-v02.api.letsencrypt.org/directory
-	acme_ca https://acme-staging-v02.api.letsencrypt.org/directory
+	# Where certificates come from: Let's Encrypt's production (real) server.
+	# When experimenting, use the STAGING (practice) server, which has much higher limits
+	# but makes browsers warn: https://acme-staging-v02.api.letsencrypt.org/directory
+	acme_ca https://acme-v02.api.letsencrypt.org/directory
 }
 
 # One wildcard certificate covers every name below
