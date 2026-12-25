@@ -7,14 +7,14 @@
         description: Hypervisor (pve)
     - Uptime Kuma:
         icon: uptime-kuma.svg
-        href: http://192.168.1.30:3001
+        href: https://uptime.home.tritruong.com
         description: Service monitoring and alerts
         siteMonitor: http://192.168.1.30:3001
 
 - Apps:
     - Jellyfin:
         icon: jellyfin.svg
-        href: http://192.168.1.30:8096
+        href: https://jellyfin.home.tritruong.com
         description: Movies and music
         siteMonitor: http://192.168.1.30:8096
     - Minecraft:
