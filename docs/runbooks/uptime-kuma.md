@@ -34,6 +34,9 @@ The token is the bot's password: it is typed only into Kuma and never goes in gi
 | Jellyfin | HTTP(s) | `http://192.168.1.30:8096` | 60 s | 2 | 60 s |
 | Homepage | HTTP(s) | `http://192.168.1.30:3000` | 60 s | 2 | 60 s |
 | Minecraft | TCP Port | `192.168.1.40`, port `25565` | 2 h | 1 | 60 s |
+| Caddy | HTTP(s) | `https://uptime.home.tritruong.com` | 60 s | 2 | 60 s |
+
+- The Caddy monitor checks the HTTPS front door (DNS, Caddy, certificate). It points at Kuma's own name, so if it alone goes down, the problem is in front of the apps. It has certificate expiry notification on.
 
 - Proxmox has **Ignore TLS/SSL errors** on, because it signs its own certificate.
 - Minecraft is checked rarely because every check wakes the auto-paused server. The price: an outage can go unnoticed for about 2 hours.

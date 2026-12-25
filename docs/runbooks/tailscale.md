@@ -32,11 +32,29 @@ Phones (iOS especially) may refuse Proxmox's self-signed certificate with no way
 
 ## Reaching VMs from outside
 
-Only the host is on the tailnet. To SSH to a VM from outside, jump through the host:
+VM 110 is not on the tailnet. To SSH to a VM from outside, jump through the host:
 
 ```bash
 ssh -J root@pve tri@192.168.1.20
 ```
+
+## Subnet route to the docker VM
+
+Added 25 Dec 2026 so the [Caddy](caddy.md) names work away from home. They point to `192.168.1.30`, a private address. A **subnet router** is a tailnet device that forwards traffic for an address on its own network; here `pve` does that for this one address.
+
+1. On the Proxmox host:
+   ```bash
+   echo 'net.ipv4.ip_forward = 1' > /etc/sysctl.d/99-tailscale.conf   # let Linux forward packets, also after a reboot
+   sysctl -p /etc/sysctl.d/99-tailscale.conf
+   tailscale set --advertise-routes=192.168.1.30/32
+   ```
+2. Admin console > Machines > `pve` > **Edit subnet routes**: tick `192.168.1.30/32` and save. Until then the route does nothing.
+
+Only that one address is shared, not the whole `192.168.1.0/24`: the router and other VMs are not opened up.
+
+**At home:** a device with Tailscale on reaches `192.168.1.30` through `pve` too, because a route for one address wins over the home network's wider one. On the PC the connection to `pve` stays on the local network, so the delay is negligible. If `192.168.1.30` is unreachable at home while Tailscale is on, turn Tailscale off to see whether `pve`'s route is the problem.
+
+**Check:** phone on mobile data (Wi-Fi off). With Tailscale off, `https://jellyfin.home.tritruong.com` fails to load; with it on, the Jellyfin sign-in appears.
 
 ## Check it works
 

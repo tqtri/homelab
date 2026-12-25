@@ -9,7 +9,7 @@ cd ~/homelab && git pull
 cd compose/homepage && docker compose up -d
 ```
 
-Web UI: `http://192.168.1.30:3000`. Only the addresses in `HOMEPAGE_ALLOWED_HOSTS` (compose.yaml) may be used to open it, so a new address has to be added there.
+Web UI: `https://homepage.home.tritruong.com` (through [Caddy](caddy.md)), or directly `http://192.168.1.30:3000`. Only the addresses in `HOMEPAGE_ALLOWED_HOSTS` (compose.yaml) may be used to open it, so a new address has to be added there.
 
 ## Configuration
 
