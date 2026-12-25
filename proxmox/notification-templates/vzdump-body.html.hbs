@@ -1,0 +1,53 @@
+<html>
+<head>
+    <meta charset="utf-8">
+</head>
+<body style="font-family: Arial, Helvetica, sans-serif; font-size: 14px;">
+<table role="presentation" cellpadding="0" cellspacing="0" style="width: 100%; max-width: 480px; border-collapse: collapse;">
+    <tr>
+        <td>
+            {{#if (eq status-text "backup successful")}}
+            <div style="background-color: #1a7f37; color: #ffffff; font-size: 20px; font-weight: bold; padding: 14px; border-radius: 6px;">✅ Backup OK</div>
+            {{else}}
+            <div style="background-color: #cf222e; color: #ffffff; font-size: 20px; font-weight: bold; padding: 14px; border-radius: 6px;">❌ Backup FAILED{{#if (eq status-text "backup failed")}}:{{#each guest-table.data}}{{#unless (eq this.status "ok")}} {{this.name}}{{/unless}}{{/each}}{{/if}}</div>
+            {{#unless (eq status-text "backup failed")}}
+            <p>{{status-text}}</p>
+            {{/unless}}
+            {{/if}}
+            {{#if error}}
+            <p style="white-space: pre-wrap;">{{error}}</p>
+            {{/if}}
+
+            <table cellpadding="0" cellspacing="0" style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+                <tr>
+                    <th align="left" style="font-size: 12px; font-weight: normal; color: #777777; padding: 4px 6px 4px 0;">VM</th>
+                    <th align="left" style="font-size: 12px; font-weight: normal; color: #777777; padding: 4px 6px 4px 0;">Status</th>
+                    <th align="left" style="font-size: 12px; font-weight: normal; color: #777777; padding: 4px 6px 4px 0;">Time</th>
+                    <th align="left" style="font-size: 12px; font-weight: normal; color: #777777; padding: 4px 0;">Size</th>
+                </tr>
+                {{#each guest-table.data}}
+                <tr>
+                    <td style="border-top: 1px solid #cccccc; padding: 8px 6px 8px 0; vertical-align: top;">{{this.name}}<br><span style="font-size: 12px; color: #777777;">{{this.vmid}}</span></td>
+                    <td style="border-top: 1px solid #cccccc; padding: 8px 6px 8px 0; vertical-align: top;">
+                        {{#if (eq this.status "ok")}}
+                        <span style="background-color: #1a7f37; color: #ffffff; font-size: 12px; font-weight: bold; padding: 2px 6px; border-radius: 4px;">OK</span>
+                        {{else}}
+                        <span style="background-color: #cf222e; color: #ffffff; font-size: 12px; font-weight: bold; padding: 2px 6px; border-radius: 4px;">FAILED</span>
+                        {{/if}}
+                    </td>
+                    <td style="border-top: 1px solid #cccccc; padding: 8px 6px 8px 0; vertical-align: top; white-space: nowrap;">{{duration this.time}}</td>
+                    <td style="border-top: 1px solid #cccccc; padding: 8px 0; vertical-align: top; white-space: nowrap;">{{#if (eq this.status "ok")}}{{human-bytes this.size}}{{else}}—{{/if}}</td>
+                </tr>
+                {{/each}}
+            </table>
+
+            <p style="border-top: 1px solid #cccccc; padding-top: 10px; margin-top: 0;">Total: <b>{{duration total-time}}</b> · <b>{{human-bytes total-size}}</b></p>
+        </td>
+    </tr>
+</table>
+{{#unless (eq status-text "backup successful")}}
+<p style="font-weight: bold;">Log</p>
+<pre style="white-space: pre-wrap; word-break: break-word; font-size: 11px; border: 1px solid #cccccc; border-radius: 6px; padding: 10px;">{{logs}}</pre>
+{{/unless}}
+</body>
+</html>

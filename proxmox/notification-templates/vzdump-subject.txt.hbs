@@ -1,0 +1,1 @@
+{{#if (eq status-text "backup successful")}}Homelab Backup OK{{else}}Homelab Backup FAILED{{#if (eq status-text "backup failed")}}:{{#each guest-table.data}}{{#unless (eq this.status "ok")}} {{this.name}}{{/unless}}{{/each}}{{/if}}{{/if}}

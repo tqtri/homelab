@@ -1,0 +1,12 @@
+{{#if (eq status-text "backup successful")}}
+✅ Backup OK
+{{else}}
+❌ {{status-text}}
+{{/if}}
+{{#if error}}
+{{error}}
+{{/if}}
+{{#each guest-table.data}}
+{{this.vmid}} {{this.name}}: {{#if (eq this.status "ok")}}OK, {{duration this.time}}, {{human-bytes this.size}}{{else}}FAILED{{/if}}
+{{/each}}
+Total: {{duration total-time}}, {{human-bytes total-size}}

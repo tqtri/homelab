@@ -72,6 +72,43 @@ Proxmox emails job results to the address given at install. Out of the box it se
 
 The App Password lives only in Proxmox, never in this repo.
 
+### Email layout
+
+The stock backup email shows every detail and the full log. Our own templates make it readable at a glance on a phone:
+
+- Success: subject `Homelab Backup OK`, a green banner, one row per VM (status, time, size) and the totals. No log.
+- Failure: subject `Homelab Backup FAILED: <VM names>`, a red banner and the same table, then the full log. The log stays because it is the only place that says why a VM failed.
+
+Proxmox builds the email from template files. A file in `/etc/pve/notification-templates/default/` overrides the stock one with the same name in `/usr/share/pve-manager/templates/default/`. Don't edit the stock files: package updates replace them. Our overrides are in [`proxmox/notification-templates/`](../../proxmox/notification-templates/).
+
+Install or update, from the repo root on the PC:
+
+```bash
+ssh root@192.168.1.102 "mkdir -p /etc/pve/notification-templates/default"
+scp proxmox/notification-templates/vzdump-subject.txt.hbs proxmox/notification-templates/vzdump-body.html.hbs proxmox/notification-templates/vzdump-body.txt.hbs root@192.168.1.102:/etc/pve/notification-templates/default/
+```
+
+If a template has a mistake or a wrong filename, Proxmox silently uses another one. An email without the banner means ours was not used, so test after every change. In the Proxmox shell, back up only the small template VM, without pruning (`--remove 0`):
+
+```bash
+# success email
+vzdump 9000 --storage local --mode snapshot --compress zstd --remove 0
+
+# failure email: a hook script that exits 1 when the backup starts, so no backup data is written
+printf '#!/bin/sh\n[ "$1" = "backup-start" ] && exit 1\nexit 0\n' > /root/fail-hook.sh
+chmod +x /root/fail-hook.sh
+vzdump 9000 --storage local --mode snapshot --compress zstd --remove 0 --script /root/fail-hook.sh
+rm /root/fail-hook.sh
+```
+
+To go back to the stock email, delete the overrides:
+
+```bash
+rm /etc/pve/notification-templates/default/vzdump-*.hbs
+```
+
+In Gmail, two filters keep these out of the way: subject `"Homelab Backup OK"` gets the label `Homelab` and skips the inbox; subject `"Homelab Backup FAILED"` gets the label but stays in the inbox.
+
 ## Restore test (done 12 Dec 2026)
 
 1. In VM 101, write a marker file: `echo "if you can read this, the restore worked" > ~/proof.txt`
