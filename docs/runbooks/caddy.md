@@ -10,7 +10,7 @@ Caddy is a reverse proxy: one front door that receives HTTPS requests and passes
 
 ## How it works
 
-- **Name:** a public DNS record sends every `*.home.tritruong.com` name to `192.168.1.30`. That is a private address, so it only works at home or through Tailscale.
+- **Name:** a public DNS record sends every `*.home.tritruong.com` name to `192.168.1.30`. That is a private address, so it only works at home or through Tailscale. The one exception is `pve.home.tritruong.com`, which has its own record and [its own certificate](proxmox-install.md#6-trusted-certificate-for-the-web-ui) and doesn't go through Caddy.
 - **Certificate:** Let's Encrypt asks for proof that the domain is ours. With the **DNS-01** challenge, Caddy proves it by creating a temporary TXT record through the Cloudflare API, so nothing has to reach the house from the internet. One wildcard certificate covers all the names.
 - **Away from home:** `pve` passes traffic for `192.168.1.30` into the home network (see [Tailscale](tailscale.md#subnet-route-to-the-docker-vm)).
 

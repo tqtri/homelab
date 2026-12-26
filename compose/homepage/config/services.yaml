@@ -3,7 +3,7 @@
 - Infrastructure:
     - Proxmox:
         icon: proxmox.svg
-        href: https://192.168.1.102:8006
+        href: https://pve.home.tritruong.com:8006
         description: Hypervisor (pve)
     - Uptime Kuma:
         icon: uptime-kuma.svg

@@ -30,7 +30,7 @@ The token is the bot's password: it is typed only into Kuma and never goes in gi
 
 | Name | Type | Address | Interval | Retries | Retry interval |
 | --- | --- | --- | --- | --- | --- |
-| Proxmox | HTTP(s) | `https://192.168.1.102:8006` | 60 s | 2 | 60 s |
+| Proxmox | HTTP(s) | `https://pve.home.tritruong.com:8006` | 60 s | 2 | 60 s |
 | Jellyfin | HTTP(s) | `http://192.168.1.30:8096` | 60 s | 2 | 60 s |
 | Homepage | HTTP(s) | `http://192.168.1.30:3000` | 60 s | 2 | 60 s |
 | Minecraft | TCP Port | `192.168.1.40`, port `25565` | 2 h | 1 | 60 s |
@@ -38,7 +38,7 @@ The token is the bot's password: it is typed only into Kuma and never goes in gi
 
 - The Caddy monitor checks the HTTPS front door (DNS, Caddy, certificate). It points at Kuma's own name, so if it alone goes down, the problem is in front of the apps. It has certificate expiry notification on.
 
-- Proxmox has **Ignore TLS/SSL errors** on, because it signs its own certificate.
+- Proxmox has [its own Let's Encrypt certificate](proxmox-install.md#6-trusted-certificate-for-the-web-ui), so **Ignore TLS/SSL errors** is off and certificate expiry notification is on. (The expiry box is greyed out while TLS errors are ignored.)
 - Minecraft is checked rarely because every check wakes the auto-paused server. The price: an outage can go unnoticed for about 2 hours.
 - An alert is sent only when a monitor changes between up and down. **Retries** are the extra failed checks needed before it counts as down. To get reminders while something stays down, set **Resend Notification if Down X times consecutively** (0 = never).
 
