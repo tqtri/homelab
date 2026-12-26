@@ -35,6 +35,8 @@ The token is the bot's password: it is typed only into Kuma and never goes in gi
 | Homepage | HTTP(s) | `http://192.168.1.30:3000` | 60 s | 2 | 60 s |
 | Minecraft | TCP Port | `192.168.1.40`, port `25565` | 2 h | 1 | 60 s |
 | Caddy | HTTP(s) | `https://uptime.home.tritruong.com` | 60 s | 2 | 60 s |
+| Backup Minecraft | Push | reported by the backup itself | 90000 s (25 h) | | |
+| Backup Docker VM | Push | reported by the backup itself | 90000 s (25 h) | | |
 
 - The Caddy monitor checks the HTTPS front door (DNS, Caddy, certificate). It points at Kuma's own name, so if it alone goes down, the problem is in front of the apps. It has certificate expiry notification on.
 
@@ -64,4 +66,4 @@ The image tag `2` follows the newest 2.x release. On VM 110:
 cd ~/homelab/compose/uptime-kuma && docker compose pull && docker compose up -d
 ```
 
-The container is replaced; everything in `/srv/uptime-kuma` stays. It is also inside the nightly Proxmox backup of VM 110. A separate app-data backup is not set up yet, and restoring Kuma has not been tested.
+The container is replaced; everything in `/srv/uptime-kuma` stays. It is also inside the nightly Proxmox backup of VM 110. Its data also goes to S3 every night, and restoring it was tested on 26 Dec 2026: see [app-backups.md](app-backups.md).

@@ -53,7 +53,7 @@ Admin console > Machines > `lived-in` > **Share…** > copy an invite link, not 
 | `/srv/lived-in/data` | Everything the person puts in: database, photos, keys they add. Private to them. `models/` can be downloaded again. |
 | `/srv/lived-in/tailscale` | The machine's private key. If lost, sign in again and share the new machine. |
 
-Both are inside the nightly Proxmox backup of VM 110. There is no separate app backup yet. Don't copy the `.db` file while the app runs: recent changes can be missing.
+Both are inside the nightly Proxmox backup of VM 110. They also go to S3 every night, with the app stopped for the copy: see [app-backups.md](app-backups.md). Don't copy the `.db` file while the app runs: recent changes can be missing.
 
 ## Update the app
 

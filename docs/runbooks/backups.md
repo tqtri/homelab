@@ -7,9 +7,9 @@ Set up and tested on 12 Dec 2026. Retention lowered on 25 Dec 2026 after [`local
 - **Snapshot:** an undo point inside the VM's disk on the same NVMe. Good before experiments; useless if the disk dies.
 - **Backup (vzdump):** a full copy of a VM in one compressed file (`vzdump-qemu-<id>-<date>.vma.zst`) that can be stored anywhere and restored even if the VM is deleted.
 
-## Current state and the 3-2-1 gap
+## Current state and the 3-2-1 rule
 
-The 3-2-1 rule: 3 copies, on 2 kinds of storage, 1 off-site. Today backups go to `local` on the same NVMe as the VMs. This covers mistakes (deleted VM, bad update) but **not** disk failure, theft or fire. Off-site copies to AWS S3 come in Part 5.
+The 3-2-1 rule: 3 copies, on 2 kinds of storage, 1 off-site. These backups go to `local` on the same NVMe as the VMs. They cover mistakes (deleted VM, bad update) but **not** disk failure, theft or fire. Since 26 Dec 2026 the app data also goes to AWS S3 every night: see [app-backups.md](app-backups.md). Whole VMs are not copied off-site; they are rebuilt from this repo.
 
 ## Nightly job
 

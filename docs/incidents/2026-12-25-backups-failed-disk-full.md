@@ -41,6 +41,6 @@ I didn't have the capacity to check the emails at the time. The alert was sent, 
 
 - [ ] Check that the scheduled 03:00 run succeeds without me starting it.
 - [ ] Part 3: alert when `local` is nearly full, and when backups stop succeeding.
-- [ ] Part 5: copy backups off-site to AWS S3, since `local` is on the same NVMe as the VMs.
+- [x] Copy data off-site, since `local` is on the same NVMe as the VMs. Done 26 Dec for the app data, not whole VMs: see [app-backups.md](../runbooks/app-backups.md).
 
 The new space calculation is in the [backups runbook](../runbooks/backups.md#disk-space).
