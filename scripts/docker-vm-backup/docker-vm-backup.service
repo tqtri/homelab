@@ -1,0 +1,9 @@
+# What to run. docker-vm-backup.timer decides when.
+[Unit]
+Description=Back up app data to S3 with restic
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /home/tri/homelab/scripts/docker-vm-backup/backup.sh

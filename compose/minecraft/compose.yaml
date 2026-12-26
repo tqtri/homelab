@@ -30,3 +30,32 @@ services:
     volumes:
       - /srv/minecraft/data:/data         # world, configs, server.properties, whitelist: back this up
       - /srv/minecraft/extra-mods:/mods:ro   # my extra mods (.jar) on top of the pack, copied into /data/mods
+
+  # Copies the server's data to S3 every night with restic (encrypted).
+  # Image docs: https://github.com/itzg/docker-mc-backup
+  # Order: save-off, save-all flush, back up, save-on. A paused server is backed up without waking it.
+  # Needs a .env file in this folder (copy .env.example).
+  backup:
+    image: itzg/mc-backup:2026.12.4       # pinned version
+    container_name: mc-backup
+    restart: unless-stopped
+    env_file: .env                        # S3 keys, repository address, Uptime Kuma push URL
+    environment:
+      TZ: Asia/Ho_Chi_Minh
+      CRON_SCHEDULE: "30 4 * * *"         # 04:30 every day, after late-night play and the 03:00 Proxmox backup
+      RCON_HOST: mc                       # RCON password is read from /data/.rcon-cli.env
+      BACKUP_METHOD: restic
+      RESTIC_PASSWORD_FILE: /etc/restic/password
+      RESTIC_HOST: minecraft              # fixed name, so old backups are still found after a rebuild
+      INCLUDES: /data,/extra-mods
+      EXCLUDES: "cache,logs,*.tmp"        # the default also skips *.jar, which would lose my extra mods
+      PRUNE_RESTIC_RETENTION: "--keep-daily 7 --keep-weekly 4"
+      # Tell Uptime Kuma how it went ($$ is how Compose writes a plain $; $$1 is 0 when the backup worked).
+      # If this never runs, Kuma alerts because the daily message is missing.
+      POST_BACKUP_SCRIPT: |
+        if [ "$$1" -eq 0 ]; then result="status=up&msg=OK"; else result="status=down&msg=backup-failed"; fi
+        curl -fsS -m 10 --retry 5 -o /dev/null "$$KUMA_PUSH_URL?$$result" || echo "Could not reach Uptime Kuma"
+    volumes:
+      - /srv/minecraft/data:/data:ro      # read-only: this container can't change the world
+      - /srv/minecraft/extra-mods:/extra-mods:ro
+      - /etc/restic/password:/etc/restic/password:ro

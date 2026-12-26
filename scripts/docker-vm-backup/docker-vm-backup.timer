@@ -1,0 +1,11 @@
+# 05:00: after the Minecraft backup (04:30), which reports to the Uptime Kuma this one stops.
+[Unit]
+Description=Nightly app data backup
+
+[Timer]
+OnCalendar=*-*-* 05:00:00 Asia/Ho_Chi_Minh
+# If the VM was off at 05:00, run once when it is back.
+Persistent=true
+
+[Install]
+WantedBy=timers.target
